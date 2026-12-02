@@ -70,21 +70,30 @@ For manual installation, copy `main.js`, `manifest.json`, and `styles.css` from 
 4. Enter a new output folder name and check the notebook folder choices.
 5. Select Create new files. Open the import report and inspect sample notes and assets.
 
-Keep `Source snapshot.json` if you want to compare a later backup. Snapshot selection has a 20 MiB limit. The snapshot contains the source note records, including note text, tags, titles, and attachment metadata. Treat it with the same care as the original backup.
+Keep `Source snapshot.json` to compare a later backup (20 MiB limit). Treat it with the same care as the original backup.
 
 ## Settings
 
 After a minor or major update, this plugin opens one What's new tab in the background. The tab and settings card suggest other NoteMods plugins and Zovo Chat and link to notemods.com for feedback ([privacy](https://notemods.com/privacy/)). The tab sends no data. Turn the tab off in Settings.
 
-Default output folder supplies the initial folder name in the modal. Use one name without a slash or a parent path. The import modal can use a different name for a single run. Saved notebook profiles are managed in the import modal.
+Default output folder sets the initial folder name (one name, no slashes). You can override it or manage notebook profiles in the import modal.
 
 ## FAQ
 
 What was tested? The unit tests check the two named NSX fixtures, attachment mapping, missing members, source IDs, dates, output conflicts, archive limits, and offline Vault writes. End-to-end tests check import behavior in the real desktop app on the earliest supported and latest public versions.
 
-What was not tested? Physical Android and iOS devices, Windows and Linux desktop systems, encrypted backups, nested notebook stacks, large vaults, and complex chart layouts were not tested. There is no automatic backup watcher. File timestamp display depends on the vault adapter and operating system.
+What was not tested? Mobile devices, Windows, Linux, encrypted backups, nested stacks, large vaults, and complex charts were not tested.
 
-Can the importer repair a missing attachment? No. Check the original Note Station note or make a new export. The report keeps the source reference so that you can locate the problem.
+## NoteMods Pro
+
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
+
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
+
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
