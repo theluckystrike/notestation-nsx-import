@@ -87,7 +87,7 @@ describe('source ID and Pro', () => {
  it('uses an exact source ID',()=>{const a=source({content:'<a href="notestation://remote/self/n1">Plan</a>'});expect(buildPlan(a,'Import').notes[0]!.text).toContain('Import/Research/Plan%201.md');});
  it('checks differences by ID and sends changed notes to a new plan',()=>{const a=source();const before=snapshot(a);a.notes[0]!.title='Changed';a.notes.push({...a.notes[0]!,id:'n2'});before.removed='x';expect(compare(before,a)).toEqual({added:['n2'],changed:['n1'],removed:['removed'],unchanged:[]});expect(buildPlan(a,'Review',{},before).notes).toHaveLength(2);});
  it('Pro is off without a manager',()=>expect(isPro()).toBe(false));
- it('uses reference Sponsor terms',()=>{expect(SPONSORS).toMatchObject({clientId:'Ov23lic5UPGPZqhBlBGg',sponsorLogin:'theluckystrike',minMonthlyUsd:5,oneTimeUsd:15,oneTimeMonths:0,scope:'read:user'});expect(PRO_UI.priceText).toContain('$15 once');});
+ it('uses reference Sponsor terms',()=>{expect(SPONSORS).toMatchObject({clientId:'Ov23lic5UPGPZqhBlBGg',sponsorLogin:'theluckystrike',minMonthlyUsd:5,oneTimeUsd:15,oneTimeMonths:0,scope:'read:user'});expect(PRO_UI.priceText).toContain('$29 once');});
  it('blocks profile storage without Pro and saves with Pro',async()=>{
   const app=App.createConfigured__({files:{}});const p=new Plugin(app as never,manifest as never);
   await expect(p.saveProfile('Work',source(),{})).rejects.toThrow('need Pro');expect(p.settings.profiles).toEqual({});
