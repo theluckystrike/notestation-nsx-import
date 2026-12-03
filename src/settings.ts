@@ -15,7 +15,7 @@ export function normalizeSettings(saved: unknown): ImportSettings {
    profiles[name] = Object.fromEntries(Object.entries(record(mapping)).filter((entry): entry is [string,string] => typeof entry[1] === 'string'));
   }
  }
- return { folder: text(s.folder) || DEFAULT_SETTINGS.folder, profiles };
+ return { folder: text(s.folder).trim() || DEFAULT_SETTINGS.folder, profiles };
 }
 export function readSnapshot(value: unknown): Snapshot {
  const s = record(value);

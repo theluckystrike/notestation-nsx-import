@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { zipSync, strToU8 } from 'fflate';
-import { readArchive, parseRecords, compare, snapshot, rootFolder } from '../src/model';
+import { readArchive, parseRecords, compare, snapshot, rootFolder, safeName } from '../src/model';
 import { MAX_EXPANDED, readZip } from '../src/archive';
 import { buildPlan, writePlan, type ImportVault } from '../src/importer';
 import { bindPro, resetPro, isPro, SPONSORS, PRO_UI } from '../src/pro';
@@ -92,5 +92,33 @@ describe('source ID and Pro', () => {
   const app=App.createConfigured__({files:{}});const p=new Plugin(app as never,manifest as never);
   await expect(p.saveProfile('Work',source(),{})).rejects.toThrow('need Pro');expect(p.settings.profiles).toEqual({});
   bindPro({isPro:()=>true,onChange:()=>()=>{}} as never);await p.saveProfile('Work',source(),{});expect(p.settings.profiles.Work).toEqual({b1:'Research'});
+ });
+});
+describe('defensive edge cases', () => {
+ it('parses UTF-8 BOM in config.json and note records', () => {
+  const bytes = zipSync({
+   'config.json': strToU8('\uFEFF{"note":["n1"],"notebook":["b1"]}'),
+   b1: strToU8('\uFEFF{"title":"BOM Book"}'),
+   n1: strToU8('\uFEFF{"title":"BOM Note","parent_id":"b1","content":"<p>Body</p>"}'),
+  });
+  const a = readArchive(bytes);
+  expect(a.notebooks[0]?.title).toBe('BOM Book');
+  expect(a.notes[0]?.title).toBe('BOM Note');
+ });
+ it('sanitizes Windows reserved names, DEL characters, and trailing dots after truncation', () => {
+  expect(safeName('CON')).toBe('CON_');
+  expect(safeName('nul.txt')).toBe('nul.txt_');
+  expect(safeName('COM1')).toBe('COM1_');
+  expect(() => rootFolder('CON')).toThrow();
+  expect(() => rootFolder('NUL')).toThrow();
+  const longWithDot = `${'a'.repeat(98)} .extra`;
+  expect(safeName(longWithDot).endsWith('.')).toBe(false);
+  expect(safeName(longWithDot).endsWith(' ')).toBe(false);
+  expect(safeName('hi\x7fthere')).toBe('hi-there');
+ });
+ it('normalizes CRLF line endings in encrypted and normal note bodies', () => {
+  const enc = buildPlan(source({ encrypt: true, content: 'line1\r\nline2\rline3' }), 'Import');
+  expect(enc.notes[0]!.text).not.toContain('\r');
+  expect(enc.notes[0]!.text).toContain('line1\nline2\nline3');
  });
 });

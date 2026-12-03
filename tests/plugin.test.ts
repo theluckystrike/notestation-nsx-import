@@ -14,6 +14,16 @@ describe('NotestationNsxImportPlugin', () => {
 
 	it('repairs bad saved settings', () => {
 		expect(normalizeSettings({ folder: 5 as never })).toEqual(DEFAULT_SETTINGS);
+		expect(normalizeSettings({ folder: '   ' })).toEqual(DEFAULT_SETTINGS);
 		expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
+	});
+
+	it('clears pro reference on unload', async () => {
+		const app = App.createConfigured__({ files: {} });
+		const plugin = new NotestationNsxImportPlugin(app as never, manifest as never);
+		await plugin.onload();
+		expect(plugin.pro).not.toBeNull();
+		plugin.onunload();
+		expect(plugin.pro).toBeNull();
 	});
 });

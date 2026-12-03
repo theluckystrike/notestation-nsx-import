@@ -32,22 +32,28 @@ export function parseRecords(config: unknown, entries: Record<string, unknown>, 
  });
  return { notes, notebooks, assets };
 }
+function parseJsonUtf8(bytes: Uint8Array): unknown {
+ return JSON.parse(strFromU8(bytes).replace(/^\uFEFF/, '')) as unknown;
+}
 export function readArchive(bytes: Uint8Array): Archive {
  const meta = readZip(bytes, new Set(['config.json']));
  if (!meta['config.json']) throw new Error('The archive has no config.json.');
- const config: unknown = JSON.parse(strFromU8(meta['config.json']));
+ const config: unknown = parseJsonUtf8(meta['config.json']);
  const c = record(config);
  const files = readZip(bytes, new Set([...ids(c.note), ...ids(c.notebook ?? [])]), true);
  const entries: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
  for (const id of [...ids(c.note), ...ids(c.notebook ?? [])]) {
   if (!files[id]) throw new Error(`Missing record: ${id}`);
-  entries[id] = JSON.parse(strFromU8(files[id])) as unknown;
+  entries[id] = parseJsonUtf8(files[id]);
  }
  const assets = new Map(Object.entries(files).filter(([name]) => /^file_[a-zA-Z0-9]+$/.test(name)));
  return parseRecords(config, entries, assets);
 }
+const WINDOWS_RESERVED = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 export function safeName(name: string): string {
- return Array.from(name.normalize('NFC')).map(c => c.charCodeAt(0) < 32 ? '-' : c).join('').replace(/[\\/:*?"<>|#^[\]]/g, '-').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '').slice(0, 100) || 'Untitled';
+ const cleaned = Array.from(name.normalize('NFC')).map(c => { const code = c.charCodeAt(0); return code < 32 || code === 127 ? '-' : c; }).join('').replace(/[\\/:*?"<>|#^[\]]/g, '-').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '').slice(0, 100).replace(/[. ]+$/g, '');
+ if (!cleaned) return 'Untitled';
+ return WINDOWS_RESERVED.test(cleaned) ? `${cleaned}_` : cleaned;
 }
 export function rootFolder(name: string): string {
  if (!name.trim() || name !== name.trim() || name.includes('/') || name.includes('\\') || name === '.' || name === '..' || safeName(name) !== name) throw new Error('Use one safe folder name without a path.');

@@ -49,16 +49,17 @@ export class ImportModal extends Modal {
   catch(e) { this.archive = null; this.draw(); this.error(e); }
  }
  async saveProfile(name: string): Promise<void> {
+  if (!this.archive || this.busy) return;
   // Free users can select the button: it shows what Pro adds and how to get it. No profile is saved.
   if (!isPro()) { proNotice(`Notebook mapping profiles need ${LABELS.pro}.`); return; }
-  try { await this.owner.saveProfile(name, this.archive!, this.mapping); this.draw(); new Notice('Notebook mapping profile saved.'); }
+  try { await this.owner.saveProfile(name, this.archive, this.mapping); this.draw(); new Notice('Notebook mapping profile saved.'); }
   catch(e) { this.error(e); }
  }
  async selectSnapshot(file?: File, input?: HTMLInputElement): Promise<void> {
   if (!file || this.busy) return;
   // Free users can select a snapshot: it shows what Pro adds and how to get it. The snapshot is not read.
   if (!isPro()) { proNotice(`Backup comparison needs ${LABELS.pro}.`); if (input) input.value = ''; return; }
-  try { if(file.size > MAX_ZIP) throw new Error('Snapshot exceeds 20 MiB.'); this.before = readSnapshot(JSON.parse(await file.text()) as unknown); this.folder = 'Note Station review'; this.draw(); }
+  try { if(file.size > MAX_ZIP) throw new Error('Snapshot exceeds 20 MiB.'); this.before = readSnapshot(JSON.parse((await file.text()).replace(/^\uFEFF/, '')) as unknown); this.folder = 'Note Station review'; this.draw(); }
   catch(e) { this.error(e); }
  }
  async run(): Promise<void> {

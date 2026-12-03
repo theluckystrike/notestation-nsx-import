@@ -89,8 +89,9 @@ export function buildPlan(archive: Archive, folder: string, mapping: Record<stri
   }
   if (n.encrypted) issues.push(`${n.id}: encrypted note. Decrypt it in Note Station and export again.`);
   if (doc.querySelector('table') || /syno-notestation.*chart/.test(n.html)) issues.push(`${n.id}: table or chart needs manual review.`);
-  let fence = '```'; while (n.html.includes(fence)) fence += '`';
-  let body = n.encrypted ? `${fence}\n${n.html}\n${fence}` : htmlToMarkdown(doc.body.innerHTML);
+  const normalizedHtml = n.html.replace(/\r\n?/g, '\n');
+  let fence = '```'; while (normalizedHtml.includes(fence)) fence += '`';
+  let body = n.encrypted ? `${fence}\n${normalizedHtml}\n${fence}` : htmlToMarkdown(doc.body.innerHTML).replace(/\r\n?/g, '\n');
   tasks.forEach((task, i) => { body = body.replace(`${taskPrefix}${i}END`, () => task); });
   const properties: Record<string, unknown> = { notestation_id: n.id, notestation_notebook: n.parent, title: n.title, notestation_tags: n.tags, tags: n.tags.map(t => t.replace(/[^\p{L}\p{N}_/-]/gu, '-')).filter(t => t && !/^\d+$/.test(t)) };
   if (n.ctime !== undefined) properties.notestation_ctime = n.ctime;
