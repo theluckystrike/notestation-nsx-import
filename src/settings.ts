@@ -30,6 +30,26 @@ export class ImportSettingTab extends PluginSettingTab {
  }
 
  productSettingDefinitions(): SettingDefinitionItem[] {
-  return [{ name: 'Pro catalog value', visible: () => !this.owner.pro || proNoticeKind(this.owner.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'notestation-nsx-import', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.owner.pro ? sponsorsSettingItems(this.owner.pro, PRO_UI) : []), { name: 'Default output folder', desc: 'Use one new folder name. An existing folder stops the import.', control: { type: 'text', key: 'folder', defaultValue: DEFAULT_SETTINGS.folder } }];
+  return [
+   {
+    name: 'Pro catalog value',
+    visible: () => !this.owner.pro || proNoticeKind(this.owner.pro) === 'pitch',
+    render: (setting: Setting) => {
+     setting.settingEl.empty();
+     renderProValueCard(setting.settingEl, {
+      pluginId: 'notestation-nsx-import',
+      surface: 'settings',
+      detail: PRO_UI.proSummary,
+      proFeatures: [
+       'Save reusable notebook-to-folder mapping profiles per vault',
+       'Compare later NSX backups against Source snapshot.json',
+       'Isolate added, changed, and removed notes in a separate review folder',
+      ],
+     });
+    },
+   },
+   ...(this.owner.pro ? sponsorsSettingItems(this.owner.pro, PRO_UI) : []),
+   { name: 'Default output folder', desc: 'Use one new folder name. An existing folder stops the import.', control: { type: 'text', key: 'folder', defaultValue: DEFAULT_SETTINGS.folder } },
+  ];
  }
 }
