@@ -25,11 +25,12 @@ export class ImportModal extends Modal {
   const input = el.createEl('input', { type: 'file', cls: 'nsx-file' }); input.accept = '.nsx'; input.setAttribute('aria-label', `${LABELS.archive} archive`);
   input.addEventListener('change', () => { void this.select(input.files?.[0]); });
   new Setting(el).setName('Output folder').setDesc('Use a new folder name. Existing files stay unchanged.').addText(t => t.setValue(this.folder).onChange(v => { this.folder = v; }));
-  this.summary = el.createDiv({ cls: 'nsx-summary' });
+  this.summary = el.createDiv({ cls: 'nsx-summary', attr: { 'aria-live': 'polite' } });
   if (this.archive) {
    const a = this.archive;
-   this.summary.createEl('p', { text: `${a.notes.length} notes · ${a.notebooks.length} notebooks · ${a.assets.size} asset members`, cls: 'nsx-counts' });
-   const preview = this.summary.createEl('ul'); for (const n of a.notes.slice(0, 6)) preview.createEl('li', { text: `${n.title} — ${a.notebooks.find(b => b.id === n.parent)?.title ?? 'Unfiled'}` });
+   this.summary.createEl('p', { text: `${a.notes.length} ${a.notes.length === 1 ? 'note' : 'notes'} · ${a.notebooks.length} ${a.notebooks.length === 1 ? 'notebook' : 'notebooks'} · ${a.assets.size} ${a.assets.size === 1 ? 'asset member' : 'asset members'}`, cls: 'nsx-counts' });
+   const preview = this.summary.createEl('ul'); for (const n of a.notes.slice(0, 6)) preview.createEl('li', { text: `${n.title} (${a.notebooks.find(b => b.id === n.parent)?.title ?? 'Unfiled'})` });
+   if (a.notes.length > 6) this.summary.createEl('p', { text: `Showing first 6 of ${a.notes.length} notes.` });
    for (const b of a.notebooks) new Setting(el).setName(b.title).setDesc('Notebook folder').addText(t => t.setValue(this.mapping[b.id] ?? b.title).onChange(v => { this.mapping[b.id] = v; }));
    const profiles = Object.keys(this.owner.settings.profiles);
    new Setting(el).setName(`Notebook mapping profiles (${LABELS.pro})`).setDesc('Save or load notebook folders by source notebook ID.').addDropdown(d => { d.addOption('', 'Select a profile'); profiles.forEach(p => { d.addOption(p,p); }); d.onChange(p => { if (!isPro()) { proNotice(`Notebook mapping profiles need ${LABELS.pro}.`); return; } if(p) { this.mapping = { ...this.owner.settings.profiles[p] }; this.draw(); } }); });
@@ -45,7 +46,7 @@ export class ImportModal extends Modal {
  }
  async select(file?: File): Promise<void> {
   if (!file || this.busy) return;
-  try { if(file.size > MAX_ZIP) throw new Error('The archive exceeds 20 MiB.'); this.archive = readArchive(new Uint8Array(await file.arrayBuffer())); this.mapping = {}; this.before = undefined; this.draw(); }
+  try { if(file.size > MAX_ZIP) throw new Error('The archive exceeds 20 MiB.'); this.archive = readArchive(new Uint8Array(await file.arrayBuffer())); this.mapping = Object.create(null) as Record<string, string>; this.before = undefined; this.draw(); }
   catch(e) { this.archive = null; this.draw(); this.error(e); }
  }
  async saveProfile(name: string): Promise<void> {
@@ -70,11 +71,16 @@ export class ImportModal extends Modal {
    const plan = buildPlan(this.archive, this.folder, this.mapping, this.before);
    await writePlan(this.app.vault, plan);
    this.contentEl.empty(); this.contentEl.createEl('h2', { text:'Import complete' });
-   this.contentEl.createEl('p', { text:`${plan.notes.length} notes and ${plan.assets.length} assets created in ${plan.folder}.` });
+   this.contentEl.createEl('p', { text:`${plan.notes.length} ${plan.notes.length === 1 ? 'note' : 'notes'} and ${plan.assets.length} ${plan.assets.length === 1 ? 'asset' : 'assets'} created in ${plan.folder}.` });
    this.contentEl.createEl('pre', { text: plan.report, cls:'nsx-report' });
    new Notice(`${LABELS.source} import complete. Open the import report for review.`);
   } catch(e) { this.busy = false; this.draw(); this.error(e); } finally { this.busy = false; }
  }
- private error(e: unknown): void { const message = e instanceof Error ? e.message : String(e); this.contentEl.createEl('p', { text:message, cls:'nsx-error' }); new Notice(message); }
+ private error(e: unknown): void {
+  const message = e instanceof Error ? e.message : String(e);
+  for (const prev of Array.from(this.contentEl.querySelectorAll('.nsx-error'))) prev.remove();
+  this.contentEl.createEl('p', { text: message, cls: 'nsx-error', attr: { role: 'alert', 'aria-live': 'assertive' } });
+  new Notice(message);
+ }
  onClose(): void { this.contentEl.empty(); }
 }

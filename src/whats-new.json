@@ -1,9 +1,10 @@
 {
 	"id": "notestation-nsx-import",
 	"name": "Note Station NSX Import",
-	"version": "1.1.8",
+	"version": "1.1.12",
 	"changes": [
-		"The Pro notice of Note Station NSX Import now says that one payment turns on Pro in every NoteMods plugin."
+		"The import dialog now announces archive summaries and error alerts to screen readers and replaces prior error banners instead of stacking them.",
+		"Large archives now show when the preview list displays the first 6 notes, and switching archives preserves null-prototype notebook mappings."
 	],
 	"tip": "Keep Source snapshot.json from an import. With Pro, you can compare a later backup against it in a new review folder.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Note Station NSX Import is one of over 100 small plugins that I make. Thank you for moving your notes into Obsidian with it.",
