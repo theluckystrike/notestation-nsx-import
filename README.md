@@ -6,6 +6,13 @@ This plugin reads the file that you select through the system file picker. That 
 
 <img src="https://raw.githubusercontent.com/theluckystrike/notestation-nsx-import/HEAD/docs/import-flow.gif" alt="Preview a Note Station backup and inspect the imported notes and report" width="720">
 
+## 30-second quickstart
+
+1. Install and enable Note Station NSX Import under Obsidian Settings and Community plugins.
+2. Open the command palette and run "Note Station NSX Import: Import a local NSX archive".
+3. Pick your `.nsx` backup file, check the note and notebook counts in the preview, and enter a new output folder name.
+4. Click "Create new files" and review the generated import report.
+
 ## Features
 
 ### Preview a local backup
@@ -86,14 +93,21 @@ What was not tested? Mobile devices, Windows, Linux, encrypted backups, nested s
 
 ## NoteMods Pro
 
-One sponsorship activates Pro in this plugin and across every NoteMods plugin. Sponsor [$29 once on GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565) (next tier $49, then $79) or [$9 a month on GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564).
+One sponsorship activates Pro in this plugin and across all 300+ NoteMods plugins.
+
+- [$29 lifetime (all 300+ NoteMods plugins)](https://github.com/sponsors/theluckystrike?frequency=one-time&sponsor=theluckystrike&tier_id=690565)
+- [$9/mo monthly (cancel anytime)](https://github.com/sponsors/theluckystrike?frequency=recurring&sponsor=theluckystrike&tier_id=690564)
 
 | Plan | Price | Included |
 | --- | --- | --- |
 | Free | $0 | Core features with no account required |
-| NoteMods Pro | $29 once or $9 a month | All Pro features in this plugin and every NoteMods plugin |
+| NoteMods Pro | $29 lifetime or $9/mo monthly | All Pro features in this plugin and all 300+ NoteMods plugins |
 
 Explore the [NoteMods tools](https://notemods.com/tools/), the [NoteMods starter vault](https://notemods.com/starter-vault/), or the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+
+## Custom team builds
+
+Need a tailored importer or team workflow for your vault? Visit [NoteMods Custom Builds](https://notemods.com/custom/) to sponsor development directly through GitHub Sponsors developer tiers, including a $199 feature addition, a $999 custom plugin build, or a $9,999 team suite.
 
 ## Payment, account and network
 
@@ -113,21 +127,16 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 Use the issue tracker at [theluckystrike/notestation-nsx-import](https://github.com/theluckystrike/notestation-nsx-import/issues). Include the plugin version, Obsidian version, and the report entry. Remove private note text and paths before sharing an example. The plugin source is under the MIT license.
 
-## Thirty-second quickstart
-
-1. Open Obsidian Settings, select Community plugins, and enable Notestation Nsx Import.
-2. Open the Notestation Nsx Import settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
-
 ## Free and Pro comparison
 
-| Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
+| Feature | Free | NoteMods Pro ($29 lifetime or $9/mo monthly) |
 | --- | --- | --- |
 | Core plugin workflow | Included | Included |
-| Saved presets and Pro options | Limited | Included across all 278+ NoteMods plugins |
+| Saved presets and Pro options | Limited | Included across all 300+ NoteMods plugins |
 | Activation method | None needed | Instant GitHub sign-in with no license keys |
 | Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
 
-- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [$29 lifetime (all 300+ NoteMods plugins)](https://github.com/sponsors/theluckystrike?frequency=one-time&sponsor=theluckystrike&tier_id=690565)
+- [$9/mo monthly (cancel anytime)](https://github.com/sponsors/theluckystrike?frequency=recurring&sponsor=theluckystrike&tier_id=690564)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
