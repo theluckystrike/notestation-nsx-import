@@ -1,4 +1,4 @@
-import { Modal, Notice, Setting } from 'obsidian';
+import { Modal, Notice, Setting, normalizePath } from 'obsidian';
 import { LABELS } from './labels';
 import { MAX_ZIP } from './archive';
 import { readArchive, type Archive, type Snapshot } from './model';
@@ -10,7 +10,7 @@ import type NotestationNsxImportPlugin from './main';
 export class ImportModal extends Modal {
  archive: Archive | null = null;
  mapping: Record<string, string> = Object.create(null) as Record<string,string>;
- before?: Snapshot;
+ before: Snapshot | undefined = undefined;
  folder: string;
  busy = false;
  private closed = false;
@@ -86,12 +86,26 @@ export class ImportModal extends Modal {
   try {
    const plan = buildPlan(this.archive, this.folder, this.mapping, this.before);
    await writePlan(this.app.vault, plan);
+   const reportPath = normalizePath(`${plan.folder}/Import report.md`);
+   this.owner.lastReportPath = reportPath;
    if (this.closed) return;
    this.contentEl.empty(); this.contentEl.setAttribute('aria-busy', 'false'); this.contentEl.createEl('h2', { text:'Import complete' });
    this.contentEl.createEl('p', { text:`${plan.notes.length} ${plan.notes.length === 1 ? 'note' : 'notes'} and ${plan.assets.length} ${plan.assets.length === 1 ? 'asset' : 'assets'} created in ${plan.folder}.`, attr: { role: 'status', 'aria-live': 'polite' } });
    this.contentEl.createEl('pre', { text: plan.report, cls:'nsx-report', attr: { role: 'region', 'aria-label': 'Import report', tabindex: '0' } });
+   new Setting(this.contentEl)
+    .addButton(b => b.setButtonText('Copy report').onClick(() => { void this.copyReport(plan.report); }))
+    .addButton(b => b.setButtonText('Open import report').setCta().onClick(() => { void this.owner.openReport(reportPath).then(opened => { if (opened) this.close(); }); }));
    new Notice(`${LABELS.source} import complete. Open the import report for review.`);
   } catch(e) { this.busy = false; if (!this.closed) { this.draw(); this.error(e); } } finally { this.busy = false; }
+ }
+ private async copyReport(report: string): Promise<void> {
+  try {
+   if (!navigator.clipboard?.writeText) throw new Error('Clipboard is not available.');
+   await navigator.clipboard.writeText(report);
+   new Notice('Import report copied to clipboard.');
+  } catch {
+   new Notice('Could not copy import report.');
+  }
  }
  private error(e: unknown): void {
   const message = e instanceof Error ? e.message : String(e);

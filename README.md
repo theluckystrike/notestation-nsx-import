@@ -38,7 +38,7 @@ A missing member is reported and the source reference is kept as a link. The plu
 
 The output folder must be new. If a root file or folder has the selected name, including a different letter case, the importer stops before writes. It uses Vault methods to create notebook folders, notes, assets, a Markdown import report, and `Source snapshot.json`.
 
-The report lists missing assets, unresolved references, unknown notebook IDs, and tables or charts that need review. An internal Note Station link is converted only when its final ID segment exactly matches a source note ID in the import. A title match is not sufficient. Other Note Station links stay in the note and appear in the report.
+The report lists missing assets, unresolved references, unknown notebook IDs, and tables or charts that need review. An internal Note Station link is converted only when its final ID segment exactly matches a source note ID in the import. A title match is not sufficient. Other Note Station links stay in the note and appear in the report. After an import finishes, you can select Open import report or Copy report directly in the dialog, or run the command "Open last import report" later in the session.
 
 If a write fails, partial files remain in the new folder. The error shows that folder. Check the partial import before starting again with a different output name.
 

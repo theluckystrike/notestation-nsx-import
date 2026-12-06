@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { zipSync, strToU8 } from 'fflate';
 import { App } from 'obsidian-test-mocks/obsidian';
 import NotestationNsxImportPlugin from '../src/main';
 import { ImportModal } from '../src/modal';
@@ -63,5 +64,57 @@ describe('NotestationNsxImportPlugin', () => {
 		expect(err?.getAttribute('role')).toBe('alert');
 		modal.close();
 		expect(modal.contentEl.childElementCount).toBe(0);
+	});
+
+	it('opens and copies the import report after a completed import and registers open-last-import-report command', async () => {
+		const app = App.createConfigured__({ files: {} });
+		const openFileSpy = vi.fn().mockResolvedValue(undefined);
+		vi.spyOn(app.workspace, 'getLeaf').mockReturnValue({ openFile: openFileSpy } as never);
+		const plugin = new NotestationNsxImportPlugin(app as never, manifest as never);
+		const commands: Array<{ id: string; checkCallback?: (checking: boolean) => boolean }> = [];
+		vi.spyOn(plugin, 'addCommand').mockImplementation((cmd) => {
+			commands.push(cmd as { id: string; checkCallback?: (checking: boolean) => boolean });
+			return cmd;
+		});
+		await plugin.onload();
+		const reportCmd = commands.find((c) => c.id === 'open-last-import-report');
+		expect(reportCmd).toBeDefined();
+		expect(reportCmd?.checkCallback?.(true)).toBe(false);
+		expect(await plugin.openReport('Missing/Import report.md')).toBe(false);
+
+		const bytes = zipSync({
+			'config.json': strToU8(JSON.stringify({ note: ['n1'], notebook: ['b1'] })),
+			b1: strToU8(JSON.stringify({ title: 'Work' })),
+			n1: strToU8(JSON.stringify({ title: 'Plan', parent_id: 'b1', content: '<p>Hello</p>' })),
+		});
+		const modal = new ImportModal(plugin, bytes);
+		modal.folder = 'NSX Export';
+		modal.open();
+		await modal.run();
+
+		expect(plugin.lastReportPath).toBe('NSX Export/Import report.md');
+		expect(reportCmd?.checkCallback?.(true)).toBe(true);
+		expect(reportCmd?.checkCallback?.(false)).toBe(true);
+		expect(openFileSpy).toHaveBeenCalledTimes(1);
+
+		const buttons = Array.from(modal.contentEl.querySelectorAll<HTMLButtonElement>('button'));
+		const copyBtn = buttons.find((b) => b.textContent === 'Copy report');
+		const openBtn = buttons.find((b) => b.textContent === 'Open import report');
+		expect(copyBtn).toBeDefined();
+		expect(openBtn).toBeDefined();
+
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+		copyBtn?.click();
+		await Promise.resolve();
+		expect(writeText).toHaveBeenCalledTimes(1);
+		expect(writeText.mock.calls[0]?.[0]).toContain('# Import report');
+
+		openBtn?.click();
+		await Promise.resolve();
+		expect(openFileSpy).toHaveBeenCalledTimes(2);
+
+		plugin.onunload();
+		expect(plugin.lastReportPath).toBeNull();
 	});
 });
