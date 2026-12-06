@@ -48,4 +48,20 @@ describe('NotestationNsxImportPlugin', () => {
 		expect(errors[0]?.textContent).toContain('20 MiB');
 		modal.close();
 	});
+
+	it('rejects empty archives with a clear alert and tracks aria-busy', async () => {
+		const app = App.createConfigured__({ files: {} });
+		const plugin = new NotestationNsxImportPlugin(app as never, manifest as never);
+		const modal = new ImportModal(plugin);
+		modal.open();
+		expect(modal.contentEl.getAttribute('aria-busy')).toBe('false');
+
+		const empty = { size: 0 } as File;
+		await modal.select(empty);
+		const err = modal.contentEl.querySelector('.nsx-error');
+		expect(err?.textContent).toBe('The selected archive is empty.');
+		expect(err?.getAttribute('role')).toBe('alert');
+		modal.close();
+		expect(modal.contentEl.childElementCount).toBe(0);
+	});
 });

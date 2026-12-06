@@ -1,10 +1,10 @@
 {
 	"id": "notestation-nsx-import",
 	"name": "Note Station NSX Import",
-	"version": "1.1.12",
+	"version": "1.1.13",
 	"changes": [
-		"The import dialog now announces archive summaries and error alerts to screen readers and replaces prior error banners instead of stacking them.",
-		"Large archives now show when the preview list displays the first 6 notes, and switching archives preserves null-prototype notebook mappings."
+		"The import dialog now guards against empty archives and snapshots, tracks busy state with aria-busy, and supports keyboard scrolling on the import report.",
+		"Profile names now save on Enter, loaded mapping profiles keep null-prototype safety, and closing the dialog cancels late DOM updates."
 	],
 	"tip": "Keep Source snapshot.json from an import. With Pro, you can compare a later backup against it in a new review folder.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Note Station NSX Import is one of over 100 small plugins that I make. Thank you for moving your notes into Obsidian with it.",
